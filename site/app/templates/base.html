@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Планировщик выходных в Уфе{% endblock %}</title>
+    <!-- Bootstrap 5 лежит локально в static/vendor, интернет для него не нужен. -->
+    <link rel="stylesheet" href="{{ url_for('static', path='vendor/bootstrap/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">🌆 Уфа на выходные</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#mainNav" aria-controls="mainNav"
+                aria-expanded="false" aria-label="Переключить меню">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+            {% set path = request.url.path %}
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link {% if path == '/' %}active{% endif %}" href="/">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if path.startswith('/places') %}active{% endif %}" href="/places">Места</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if path.startswith('/route') %}active{% endif %}" href="/route">Маршрут</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if path.startswith('/saved') %}active{% endif %}" href="/saved">Сохранённые</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if path.startswith('/about') %}active{% endif %}" href="/about">О проекте</a>
+                </li>
+            </ul>
+            <a class="btn btn-warning btn-sm" href="/route">Собрать маршрут</a>
+        </div>
+    </div>
+</nav>
+
+<main class="container my-4 flex-grow-1">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer mt-auto py-3 bg-dark text-white-50">
+    <div class="container d-flex flex-wrap justify-content-between gap-2 small">
+        <span>© 2026 «Планировщик выходных в Уфе» — учебный проект</span>
+        <span>Данные мест: © участники OpenStreetMap (ODbL)</span>
+        <span>FastAPI · SQLAlchemy · Jinja2 · Bootstrap · Open-Meteo</span>
+    </div>
+</footer>
+
+<script src="{{ url_for('static', path='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', path='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% from "_macros.html" import place_card, weather_box %}
+
+{% block title %}Главная — Планировщик выходных в Уфе{% endblock %}
+
+{% block content %}
+<!-- Большой блок-обложка с погодой -->
+<section class="hero rounded-4 p-4 p-lg-5 mb-4 shadow">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="badge bg-warning text-dark mb-3">Уфа · выходные · без долгих поисков</span>
+            <h1 class="display-5 fw-bold mb-3">Куда пойти в выходные?</h1>
+            <p class="lead mb-4">
+                Собрали места Уфы в одном каталоге и сделали конструктор маршрута:
+                на 2 часа, 3 часа или на весь день — с учётом бюджета и расстояний.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/route" class="btn btn-warning btn-lg">Построить маршрут</a>
+                <a href="/places" class="btn btn-outline-light btn-lg">Смотреть места</a>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            {{ weather_box(weather, weather_error) }}
+        </div>
+    </div>
+</section>
+
+<!-- Короткая статистика по каталогу -->
+<div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+    <div class="col">
+        <div class="card stat-card h-100 border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="fs-2 fw-bold text-primary">{{ stats.places_count }}</div>
+                <div class="text-muted small">мест в каталоге</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card stat-card h-100 border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="fs-2 fw-bold text-primary">{{ categories|length }}</div>
+                <div class="text-muted small">категорий отдыха</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card stat-card h-100 border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="fs-2 fw-bold text-primary">{{ "%.1f"|format(stats.avg_rating) }}</div>
+                <div class="text-muted small">средний рейтинг</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card stat-card h-100 border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="fs-2 fw-bold text-primary">{{ stats.avg_check|rub }} ₽</div>
+                <div class="text-muted small">средний чек · бесплатных: {{ stats.free_count }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Категории -->
+<h2 class="h4 mb-3">Категории мест</h2>
+<div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3 mb-5">
+    {% for category in categories %}
+    <div class="col">
+        <a href="/places?category={{ category.key }}" class="text-decoration-none">
+            <div class="card category-card h-100 border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <div class="display-6">{{ category.icon }}</div>
+                    <div class="fw-semibold text-dark">{{ category.label }}</div>
+                    <div class="small text-muted">{{ category.count }} шт.</div>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Популярные места -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Места с высоким рейтингом</h2>
+    <a href="/places" class="btn btn-sm btn-outline-secondary">Все места →</a>
+</div>
+<div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+    {% for place in featured %}
+        {{ place_card(place) }}
+    {% endfor %}
+</div>
+
+<!-- Как это работает -->
+<section class="mb-5">
+    <h2 class="h4 mb-3">Как это работает</h2>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="step-number">1</div>
+                    <h3 class="h6 mt-3">Выбираете время и бюджет</h3>
+                    <p class="text-muted mb-0 small">
+                        Два часа, три часа или весь день. Указываете, сколько готовы потратить,
+                        и какие категории интересны.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="step-number">2</div>
+                    <h3 class="h6 mt-3">Планировщик собирает маршрут</h3>
+                    <p class="text-muted mb-0 small">
+                        Алгоритм учитывает рейтинг, расстояние между местами и время визита,
+                        а потом проверяет, что вы успеете вернуться.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="step-number">3</div>
+                    <h3 class="h6 mt-3">Сохраняете и идёте гулять</h3>
+                    <p class="text-muted mb-0 small">
+                        Маршрут можно сохранить в базе, открыть позже и показать друзьям.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Призыв к действию -->
+<section class="cta rounded-4 p-4 p-lg-5 text-center shadow-sm">
+    <h2 class="h3 mb-2">Не хотите искать вручную?</h2>
+    <p class="text-muted mb-4">Соберите маршрут за пару секунд — это бесплатно.</p>
+    <a href="/route" class="btn btn-primary btn-lg">Собрать маршрут</a>
+</section>
+{% endblock %}

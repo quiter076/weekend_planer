@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Сохранённые маршруты — Планировщик выходных{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Сохранённые маршруты</h1>
+        <p class="text-muted mb-0">Здесь лежат маршруты, которые вы сохранили.</p>
+    </div>
+    <a href="/route" class="btn btn-primary">+ Новый маршрут</a>
+</div>
+
+{% if routes %}
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Название</th>
+                    <th>Параметры</th>
+                    <th>Время</th>
+                    <th>Чек</th>
+                    <th>Создан</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for route in routes %}
+                <tr>
+                    <td>
+                        <a href="/saved/{{ route.id }}" class="fw-semibold text-decoration-none">
+                            {{ route.title }}
+                        </a>
+                        <div class="small text-muted">{{ route.stops|length }} {{ route.stops|length|plural }}</div>
+                    </td>
+                    <td>
+                        {{ route.duration_label }} · {{ route.transport_label }}
+                        <div class="small text-muted">бюджет {{ route.budget|rub }} ₽</div>
+                    </td>
+                    <td>
+                        {% if route.total_minutes >= 60 %}
+                            {{ route.total_minutes // 60 }} ч {{ route.total_minutes % 60 }} мин
+                        {% else %}
+                            {{ route.total_minutes }} мин
+                        {% endif %}
+                    </td>
+                    <td>{{ route.total_cost|rub }} ₽</td>
+                    <td class="small text-muted">
+                        {{ route.created_at.strftime('%d.%m.%Y %H:%M') }}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="/saved/{{ route.id }}" class="btn btn-sm btn-outline-primary">Открыть</a>
+                        <form method="post" action="/saved/{{ route.id }}/delete" class="d-inline"
+                              data-confirm="Удалить маршрут «{{ route.title }}»?">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-light border text-center py-5">
+    <div class="display-6 mb-2">🗺️</div>
+    <h2 class="h5">Пока нет сохранённых маршрутов</h2>
+    <p class="text-muted mb-3">Соберите маршрут в конструкторе и нажмите «Сохранить».</p>
+    <a href="/route" class="btn btn-primary">Собрать первый маршрут</a>
+</div>
+{% endif %}
+{% endblock %}

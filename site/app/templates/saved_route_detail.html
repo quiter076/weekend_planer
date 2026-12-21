@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}{{ route.title }} — Сохранённый маршрут{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Главная</a></li>
+        <li class="breadcrumb-item"><a href="/saved">Сохранённые маршруты</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ route.title }}</li>
+    </ol>
+</nav>
+
+{% if just_saved %}
+<div class="alert alert-success">
+    Маршрут сохранён в базе данных. Он появился в разделе «Сохранённые».
+</div>
+{% endif %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-2">{{ route.title }}</h1>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="badge bg-primary fs-6">{{ route.duration_label }}</span>
+            <span class="badge bg-secondary fs-6">{{ route.transport_label }}</span>
+            <span class="badge bg-light text-dark border fs-6">бюджет {{ route.budget|rub }} ₽</span>
+            <span class="badge bg-light text-dark border fs-6">
+                создан {{ route.created_at.strftime('%d.%m.%Y %H:%M') }}
+            </span>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/route" class="btn btn-outline-primary">Собрать ещё один</a>
+        <form method="post" action="/saved/{{ route.id }}/delete"
+              data-confirm="Удалить маршрут «{{ route.title }}»?">
+            <button type="submit" class="btn btn-outline-danger">Удалить маршрут</button>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4">
+        <div class="summary-box">
+            <div class="small text-muted">Всего времени</div>
+            <div class="fs-5 fw-bold">
+                {% if route.total_minutes >= 60 %}
+                    {{ route.total_minutes // 60 }} ч {{ route.total_minutes % 60 }} мин
+                {% else %}
+                    {{ route.total_minutes }} мин
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="summary-box">
+            <div class="small text-muted">Средний чек</div>
+            <div class="fs-5 fw-bold">{{ route.total_cost|rub }} ₽</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="summary-box">
+            <div class="small text-muted">Остановок</div>
+            <div class="fs-5 fw-bold">{{ route.stops|length }}</div>
+        </div>
+    </div>
+</div>
+
+{% if route.stops %}
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Время</th>
+                    <th>Место</th>
+                    <th>Категория</th>
+                    <th>Дорога</th>
+                    <th>Визит</th>
+                    <th>Чек</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stop in route.stops %}
+                <tr>
+                    <td>{{ stop.position }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ stop.arrival_time }}</span></td>
+                    <td>
+                        <a href="/places/{{ stop.place.id }}" class="fw-semibold text-decoration-none">
+                            {{ stop.place.name }}
+                        </a>
+                    </td>
+                    <td>{{ stop.place.category_icon }} {{ stop.place.category_label }}</td>
+                    <td>{{ stop.travel_minutes }} мин</td>
+                    <td>{{ stop.visit_minutes }} мин</td>
+                    <td>
+                        {% if stop.place.is_free %}
+                            <span class="text-success fw-semibold">0 ₽</span>
+                        {% else %}
+                            {{ stop.place.avg_check_rub|rub }} ₽
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning">В этом маршруте нет остановок.</div>
+{% endif %}
+
+<div class="mt-4">
+    <a href="/saved" class="btn btn-outline-secondary">← Все сохранённые маршруты</a>
+</div>
+{% endblock %}

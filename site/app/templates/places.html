@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "_macros.html" import place_card %}
+
+{% block title %}Места Уфы — Планировщик выходных{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+        <h1 class="h2 mb-1">Места Уфы</h1>
+        <p class="text-muted mb-0">Фильтруйте по категории, бюджету и рейтингу.</p>
+    </div>
+    <span class="badge bg-secondary fs-6">Найдено: {{ places|length }}</span>
+</div>
+
+<!-- Фильтры передаются GET-параметрами в адресе страницы -->
+<form method="get" action="/places" class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="category" class="form-label small mb-1">Категория</label>
+                <select name="category" id="category" class="form-select">
+                    <option value="">Все категории</option>
+                    {% for category in categories %}
+                    <option value="{{ category.key }}" {% if filters.category == category.key %}selected{% endif %}>
+                        {{ category.icon }} {{ category.label }} ({{ category.count }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="max_price" class="form-label small mb-1">Бюджет до, ₽</label>
+                <input type="number" name="max_price" id="max_price" class="form-control"
+                       min="0" step="100" placeholder="например, 1000"
+                       value="{% if filters.max_price is not none %}{{ filters.max_price }}{% endif %}">
+            </div>
+            <div class="col-md-2">
+                <label for="min_rating" class="form-label small mb-1">Рейтинг от</label>
+                <input type="number" name="min_rating" id="min_rating" class="form-control"
+                       min="0" max="5" step="0.1" placeholder="4.5"
+                       value="{% if filters.min_rating is not none %}{{ filters.min_rating }}{% endif %}">
+            </div>
+            <div class="col-md-2">
+                <label for="q" class="form-label small mb-1">Поиск</label>
+                <input type="text" name="q" id="q" class="form-control"
+                       placeholder="название места" value="{{ filters.q }}">
+            </div>
+            <div class="col-md-2">
+                <label for="sort" class="form-label small mb-1">Сортировка</label>
+                <select name="sort" id="sort" class="form-select">
+                    <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>По рейтингу</option>
+                    <option value="cheap" {% if filters.sort == 'cheap' %}selected{% endif %}>Сначала дешёвые</option>
+                    <option value="expensive" {% if filters.sort == 'expensive' %}selected{% endif %}>Сначала дорогие</option>
+                    <option value="name" {% if filters.sort == 'name' %}selected{% endif %}>По названию</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-primary">Найти</button>
+            </div>
+        </div>
+
+        {% if has_filters %}
+        <a href="/places" class="btn btn-link btn-sm px-0 mt-2">Сбросить фильтры</a>
+        {% endif %}
+    </div>
+</form>
+
+{% if places %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for place in places %}
+        {{ place_card(place) }}
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-light border text-center py-5">
+    <div class="display-6 mb-2">🔍</div>
+    <h2 class="h5">Ничего не найдено</h2>
+    <p class="text-muted mb-3">Попробуйте изменить фильтры или сбросить их.</p>
+    <a href="/places" class="btn btn-outline-primary">Показать все места</a>
+</div>
+{% endif %}
+{% endblock %}

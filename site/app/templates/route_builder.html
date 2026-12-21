@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Конструктор маршрута — Планировщик выходных{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h2 mb-1">Конструктор маршрута</h1>
+    <p class="text-muted mb-0">
+        Выберите время, бюджет и категории — планировщик подберёт места и посчитает дорогу.
+    </p>
+</div>
+
+{% if error %}
+<div class="alert alert-warning">{{ error }}</div>
+{% endif %}
+
+<!-- Форма параметров маршрута -->
+<form method="post" action="/route" class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="row g-4">
+            <div class="col-md-5">
+                <div class="form-label fw-semibold">Сколько времени?</div>
+                <div class="d-flex flex-wrap gap-3">
+                    {% for key, label in durations.items() %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="duration"
+                               id="duration-{{ key }}" value="{{ key }}"
+                               {% if form_data.duration == key %}checked{% endif %}>
+                        <label class="form-check-label" for="duration-{{ key }}">{{ label }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="form-text">2 часа — до двух остановок, 3 часа — до трёх, весь день — до шести.</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="form-label fw-semibold">Как передвигаемся?</div>
+                <div class="d-flex flex-wrap gap-3">
+                    {% for key, label in transports.items() %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="transport"
+                               id="transport-{{ key }}" value="{{ key }}"
+                               {% if form_data.transport == key %}checked{% endif %}>
+                        <label class="form-check-label" for="transport-{{ key }}">{{ label }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="form-text">Пешком — 4,5 км/ч, на машине — 20 км/ч.</div>
+            </div>
+
+            <div class="col-md-3">
+                <label for="budget" class="form-label fw-semibold">Бюджет, ₽</label>
+                <input type="number" name="budget" id="budget" class="form-control"
+                       min="0" max="100000" step="100" value="{{ form_data.budget }}">
+                <div class="form-text">Учитываются только средние чеки.</div>
+            </div>
+        </div>
+
+        <hr class="my-4">
+
+        <div class="fw-semibold mb-2">Что интересно?</div>
+        <div class="row g-2">
+            {% for category in categories %}
+            <div class="col-md-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="categories"
+                           value="{{ category.key }}" id="cat-{{ category.key }}"
+                           {% if category.key in form_data.categories %}checked{% endif %}>
+                    <label class="form-check-label" for="cat-{{ category.key }}">
+                        {{ category.icon }} {{ category.label }}
+                        <span class="text-muted small">({{ category.count }})</span>
+                    </label>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="form-text mb-3">Если ничего не выбрать — берутся все категории.</div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">Построить маршрут</button>
+            <a href="/route" class="btn btn-outline-secondary">Сбросить</a>
+        </div>
+    </div>
+</form>
+
+<!-- Результат построения -->
+{% if result %}
+<section class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h5 mb-0">
+            Маршрут: {{ result.duration_label }} · {{ result.transport_label }}
+        </h2>
+    </div>
+    <div class="card-body p-4">
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3">
+                <div class="summary-box">
+                    <div class="small text-muted">Всего времени</div>
+                    <div class="fs-5 fw-bold">
+                        {% if result.total_minutes >= 60 %}
+                            {{ result.total_minutes // 60 }} ч {{ result.total_minutes % 60 }} мин
+                        {% else %}
+                            {{ result.total_minutes }} мин
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="summary-box">
+                    <div class="small text-muted">Средний чек</div>
+                    <div class="fs-5 fw-bold">{{ result.total_cost|rub }} ₽</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="summary-box">
+                    <div class="small text-muted">В дороге</div>
+                    <div class="fs-5 fw-bold">{{ result.travel_minutes }} мин</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="summary-box">
+                    <div class="small text-muted">Остановок</div>
+                    <div class="fs-5 fw-bold">{{ result.stops|length }}</div>
+                </div>
+            </div>
+        </div>
+
+        <p class="small text-muted mb-3">
+            Старт и возврат: {{ result.start_point }}.
+        </p>
+
+        {% if result.stops %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Время</th>
+                        <th>Место</th>
+                        <th>Категория</th>
+                        <th>Дорога</th>
+                        <th>Визит</th>
+                        <th>Чек</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stop in result.stops %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ stop.arrival_time }}</span></td>
+                        <td>
+                            <a href="/places/{{ stop.place_id }}" class="fw-semibold text-decoration-none">
+                                {{ stop.name }}
+                            </a>
+                        </td>
+                        <td>{{ stop.category_icon }} {{ stop.category_label }}</td>
+                        <td>{{ stop.travel_minutes }} мин</td>
+                        <td>{{ stop.visit_minutes }} мин</td>
+                        <td>
+                            {% if stop.check_rub == 0 %}
+                                <span class="text-success fw-semibold">0 ₽</span>
+                            {% else %}
+                                {{ stop.check_rub|rub }} ₽
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="alert alert-info small">{{ result.note }}</div>
+
+        <!-- Сохранение: сервер пересоберёт маршрут по скрытым полям и запишет в БД -->
+        <form method="post" action="/route/save" class="row g-2 align-items-end border-top pt-3">
+            <input type="hidden" name="duration" value="{{ result.duration }}">
+            <input type="hidden" name="budget" value="{{ form_data.budget }}">
+            <input type="hidden" name="transport" value="{{ result.transport }}">
+            {% for category in form_data.categories %}
+            <input type="hidden" name="categories" value="{{ category }}">
+            {% endfor %}
+
+            <div class="col-md-7">
+                <label for="title" class="form-label small mb-1">Название маршрута</label>
+                <input type="text" name="title" id="title" class="form-control"
+                       maxlength="150" placeholder="Например, «Суббота в центре»">
+            </div>
+            <div class="col-md-5 d-grid">
+                <button type="submit" class="btn btn-success">💾 Сохранить маршрут</button>
+            </div>
+        </form>
+        {% else %}
+        <div class="alert alert-warning mb-0">{{ result.note }}</div>
+        {% endif %}
+    </div>
+</section>
+{% else %}
+<div class="alert alert-light border small text-muted">
+    Подсказка: в два часа обычно помещается одна-две остановки, в три — до трёх,
+    на весь день — до шести. Всё зависит от расстояний и бюджета.
+</div>
+{% endif %}
+{% endblock %}

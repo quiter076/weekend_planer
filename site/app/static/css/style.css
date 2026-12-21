@@ -1,0 +1,139 @@
+/* Небольшие доработки поверх Bootstrap 5. */
+
+body {
+    background-color: #f4f7fa;
+    color: #1f2933;
+}
+
+/* --- Обложка на главной --- */
+.hero {
+    background: linear-gradient(135deg, #173f5f 0%, #2f6f8f 55%, #3d8a8a 100%);
+    color: #ffffff;
+}
+
+.hero .lead {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.hero .badge {
+    font-weight: 600;
+}
+
+.weather-card {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    backdrop-filter: blur(4px);
+}
+
+.weather-icon {
+    font-size: 3.25rem;
+    line-height: 1;
+}
+
+/* --- Карточки --- */
+.place-card,
+.category-card,
+.stat-card {
+    border-radius: 1rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.place-card:hover,
+.category-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.75rem 1.5rem rgba(23, 63, 95, 0.15) !important;
+}
+
+.category-badge {
+    background-color: #e7f1f7;
+    color: #173f5f;
+    font-weight: 600;
+}
+
+.rating-badge {
+    background-color: #fff3cd;
+    color: #7a5b00;
+    font-weight: 700;
+}
+
+.stat-card .fs-2 {
+    line-height: 1.1;
+}
+
+/* --- Шаги «Как это работает» --- */
+.step-number {
+    width: 2.25rem;
+    height: 2.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #2f6f8f;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+/* --- Призыв к действию --- */
+.cta {
+    background: linear-gradient(135deg, #e7f1f7 0%, #f7f1e3 100%);
+    border: 1px solid rgba(47, 111, 143, 0.15);
+}
+
+/* --- Блоки с итогами маршрута --- */
+.summary-box {
+    background-color: #f8fafc;
+    border: 1px solid rgba(23, 63, 95, 0.08);
+    border-radius: 0.75rem;
+    padding: 0.9rem 1rem;
+    height: 100%;
+}
+
+/* --- Заглушка карты на странице места --- */
+.map-placeholder {
+    border: 1px dashed #b9c6d2;
+    border-radius: 0.75rem;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    background-color: #f8fafc;
+}
+
+/* --- Таблицы --- */
+.table thead th {
+    font-size: 0.85rem;
+    color: #52606d;
+    font-weight: 600;
+}
+
+/* --- Подвал --- */
+.footer {
+    font-size: 0.85rem;
+}
+
+/* --- Мелкие улучшения --- */
+a {
+    color: #2f6f8f;
+}
+
+a:hover {
+    color: #173f5f;
+}
+
+.navbar-brand {
+    letter-spacing: 0.2px;
+}
+
+.breadcrumb {
+    font-size: 0.9rem;
+}
+
+@media (max-width: 575.98px) {
+    .hero {
+        padding: 1.5rem !important;
+    }
+
+    .weather-icon {
+        font-size: 2.5rem;
+    }
+}

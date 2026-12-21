@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}{{ place.name }} — Планировщик выходных{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Главная</a></li>
+        <li class="breadcrumb-item"><a href="/places">Места</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ place.name }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge category-badge fs-6">
+                        {{ place.category_icon }} {{ place.category_label }}
+                    </span>
+                    <span class="badge rating-badge fs-6">★ {{ "%.1f"|format(place.rating) }}</span>
+                    {% if place.is_free %}
+                    <span class="badge bg-success fs-6">Бесплатно</span>
+                    {% endif %}
+                </div>
+
+                <h1 class="h2 mb-3">{{ place.name }}</h1>
+                <p class="text-muted">
+                    Это место из справочника Уфы. Его можно добавить в маршрут выходного дня —
+                    планировщик сам проверит, успеете ли вы до него дойти или доехать.
+                </p>
+
+                <table class="table table-borderless align-middle mb-4">
+                    <tbody>
+                        <tr>
+                            <th class="text-muted fw-normal" style="width: 40%;">Категория</th>
+                            <td>{{ place.category_icon }} {{ place.category_label }}</td>
+                        </tr>
+                        <tr>
+                            <th class="text-muted fw-normal">Средний чек</th>
+                            <td>
+                                {% if place.is_free %}
+                                    <span class="text-success fw-semibold">0 ₽ — вход свободный</span>
+                                {% else %}
+                                    <strong>{{ place.avg_check_rub|rub }} ₽</strong> на человека
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="text-muted fw-normal">Рейтинг</th>
+                            <td>★ {{ "%.1f"|format(place.rating) }} из 5</td>
+                        </tr>
+                        <tr>
+                            <th class="text-muted fw-normal">Координаты</th>
+                            <td class="font-monospace">{{ place.latitude }}, {{ place.longitude }}</td>
+                        </tr>
+                        <tr>
+                            <th class="text-muted fw-normal">Номер в каталоге</th>
+                            <td>#{{ place.id }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="/route" class="btn btn-primary">Собрать маршрут</a>
+                    <a href="/places" class="btn btn-outline-secondary">← Все места</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h2 class="h6 text-muted mb-3">Где находится</h2>
+                <div class="map-placeholder mb-3">
+                    <div class="display-5">{{ place.category_icon }}</div>
+                    <div class="small text-muted mt-2">Уфа</div>
+                </div>
+                <p class="small text-muted mb-2">
+                    Координаты: <span class="font-monospace">{{ place.latitude }}, {{ place.longitude }}</span>
+                </p>
+                <a class="btn btn-sm btn-outline-primary w-100"
+                   href="https://yandex.ru/maps/?text={{ place.latitude }},{{ place.longitude }}"
+                   target="_blank" rel="noopener">
+                    Открыть на Яндекс.Картах ↗
+                </a>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm bg-light">
+            <div class="card-body">
+                <h2 class="h6">Полезно знать</h2>
+                <ul class="small text-muted mb-0 ps-3">
+                    <li>Время визита в конструкторе: {{ place.visit_minutes }} минут.</li>
+                    <li>Дорога считается по прямой, поэтому в реальности может занять чуть больше.</li>
+                    <li>Средний чек — ориентир, а не точная цена.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

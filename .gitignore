@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Временные файлы Jupyter и локальных проверок
+.pythonlibs/
+.jupyter/
+.preview/
+.edge-tmp/
+.ipynb_checkpoints/
+
+# Секреты и логи
+.env
+*.log
+
+# ОС
+.DS_Store
+Thumbs.db

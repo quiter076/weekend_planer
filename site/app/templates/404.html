@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Страница не найдена — Планировщик выходных{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <div class="display-1 fw-bold text-primary">404</div>
+    <h1 class="h3 mt-2">Такой страницы нет</h1>
+    <p class="text-muted mb-4">
+        Адрес <code>{{ path }}</code> не найден. Возможно, ссылка устарела.
+    </p>
+    <div class="d-flex justify-content-center gap-2">
+        <a href="/" class="btn btn-primary">На главную</a>
+        <a href="/places" class="btn btn-outline-secondary">К местам</a>
+    </div>
+</div>
+{% endblock %}

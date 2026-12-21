@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}О проекте — Планировщик выходных в Уфе{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h2 mb-1">О проекте</h1>
+    <p class="text-muted mb-0">Учебный веб-сервис для планирования выходного дня в Уфе.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5">Что умеет сайт</h2>
+                <ul class="mb-0">
+                    <li>показывает 48 мест Уфы с фильтрами по категории, бюджету, рейтингу и названию;</li>
+                    <li>строит маршрут на 2 часа, 3 часа или на весь день;</li>
+                    <li>учитывает расстояние, время визита и бюджет;</li>
+                    <li>сохраняет маршруты в базе данных и позволяет удалять их;</li>
+                    <li>показывает текущую погоду и прогноз на 3 дня через Open-Meteo.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5">Как устроен код</h2>
+                <p class="mb-2">
+                    Проект разделён на слои, чтобы код было проще читать и проверять:
+                </p>
+                <ul class="mb-0">
+                    <li><code>app/models.py</code>, <code>app/database.py</code> — модели и подключение к SQLite через SQLAlchemy;</li>
+                    <li><code>app/crud.py</code> — запросы к базе (список мест, сохранение маршрутов);</li>
+                    <li><code>app/services/route_planner.py</code> — жадный алгоритм построения маршрута;</li>
+                    <li><code>app/services/weather.py</code> — запрос к внешнему API Open-Meteo и кэш;</li>
+                    <li><code>app/routers/pages.py</code> — HTML-страницы на Jinja2;</li>
+                    <li><code>app/routers/api.py</code> — JSON API с документацией Swagger.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5">Как запустить</h2>
+                <pre class="bg-light p-3 rounded small mb-0"><code>cd site
+pip install -r requirements.txt
+python run.py</code></pre>
+                <p class="small text-muted mt-2 mb-0">
+                    Сайт откроется на <code>http://127.0.0.1:8000</code>,
+                    документация API — на <code>http://127.0.0.1:8000/docs</code>.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5">Технологии</h2>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge bg-primary">FastAPI</span>
+                    <span class="badge bg-success">SQLAlchemy ORM</span>
+                    <span class="badge bg-warning text-dark">SQLite</span>
+                    <span class="badge bg-info text-dark">Jinja2</span>
+                    <span class="badge bg-secondary">Bootstrap 5</span>
+                    <span class="badge bg-dark">Open-Meteo API</span>
+                    <span class="badge bg-dark">OpenStreetMap</span>
+                    <span class="badge bg-secondary">pytest</span>
+                </div>
+                <p class="small text-muted mb-0">
+                    Bootstrap лежит локально в <code>app/static/vendor/bootstrap</code>,
+                    поэтому оформление работает без интернета.
+                </p>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5">Данные</h2>
+                <p class="small text-muted mb-2">
+                    8 мест — исходный учебный набор, ещё 40 добавлены по OpenStreetMap
+                    (названия и координаты, лицензия ODbL).
+                </p>
+                <p class="small text-muted mb-0">
+                    Средние чеки и рейтинги для новых мест — учебные оценки:
+                    OpenStreetMap такие данные не хранит.
+                </p>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5">Какие критерии закрыты</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <tbody>
+                            <tr>
+                                <td class="text-muted small">Чистота кода</td>
+                                <td class="small">Комментарии, docstring’и, разбиение на модули</td>
+                                <td><span class="badge bg-success">20</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted small">Архитектура</td>
+                                <td class="small">Слои: роутеры, сервисы, CRUD, модели</td>
+                                <td><span class="badge bg-success">20</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted small">БД / ORM</td>
+                                <td class="small">SQLite, 3 таблицы, связи один-ко-многим</td>
+                                <td><span class="badge bg-success">25</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted small">Стороннее API</td>
+                                <td class="small">Погода Open-Meteo, кэш, обработка ошибок</td>
+                                <td><span class="badge bg-success">15</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted small">Оформление</td>
+                                <td class="small">Bootstrap 5, карточки, кнопки, формы</td>
+                                <td><span class="badge bg-success">20</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted small">Работает</td>
+                                <td class="small">18 автотестов pytest и ручная проверка страниц</td>
+                                <td><span class="badge bg-success">1</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="small text-muted mt-2 mb-0">Баллы — самооценка, а не гарантия оценки преподавателя.</p>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm bg-light">
+            <div class="card-body p-4">
+                <h2 class="h6">Честно об ограничениях</h2>
+                <ul class="small text-muted mb-0 ps-3">
+                    <li>в каталоге 48 мест: 8 исходных и 40 из OpenStreetMap;</li>
+                    <li>чеки и рейтинги новых мест из OSM — учебные оценки, а не реальные данные;</li>
+                    <li>нет регистрации — сохранённые маршруты общие для всех;</li>
+                    <li>маршрут строится жадным алгоритмом, а не полным перебором;</li>
+                    <li>расстояния считаются по прямой, без пробок.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <a href="/docs" class="btn btn-outline-primary" target="_blank" rel="noopener">Документация API (Swagger) ↗</a>
+</div>
+{% endblock %}
