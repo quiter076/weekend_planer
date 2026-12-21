@@ -81,6 +81,12 @@ app.include_router(pages.router)
 app.include_router(api.router)
 
 
+@app.get("/healthz", include_in_schema=False)
+def healthz():
+    """Лёгкая проверка для хостинга: не обращается к погоде и внешним API."""
+    return {"status": "ok"}
+
+
 @app.exception_handler(404)
 async def not_found_handler(request: Request, exc):
     """Для /api отдаём JSON, для остальных адресов — красивую 404-страницу."""
