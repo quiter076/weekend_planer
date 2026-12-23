@@ -42,8 +42,6 @@ def list_places(
 
     places = list(db.scalars(stmt).all())
 
-    # Поиск по названию делаем в Python: SQLite не умеет регистронезависимый
-    # LIKE для кириллицы, а мест в базе немного.
     if search:
         needle = search.strip().lower()
         places = [p for p in places if needle in p.name.lower()]
@@ -101,8 +99,7 @@ def save_route(
 ) -> SavedRoute:
     """Сохраняет построенный маршрут и его остановки в БД.
 
-    Маршрут пересобирается на сервере, а не принимается «как есть» от браузера:
-    так в базу не попадут подделанные данные.
+    Маршрут пересобирается на сервере, чтобы в базу не попадали поддельные данные.:
     """
     saved = SavedRoute(
         title=title.strip()[:150],

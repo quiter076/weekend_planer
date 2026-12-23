@@ -19,7 +19,6 @@ DB_PATH = Path(_db_path_env).expanduser() if _db_path_env else BASE_DIR / "ufa.d
 if not DB_PATH.is_absolute():
     DB_PATH = (BASE_DIR / DB_PATH).resolve()
 
-# Для SQLite в SQLAlchemy важно использовать прямые слэши в пути.
 DB_URL = f"sqlite:///{DB_PATH.as_posix()}"
 
 # Адрес, по которому лежит копия исходных данных о местах.
@@ -36,7 +35,6 @@ WEATHER_STALE_SECONDS = 6 * 3600  # 6 часов можно показывать
 WEATHER_TIMEOUT_SECONDS = 8
 
 # --- Параметры маршрутов ---
-# Скорости примерно как в ноутбуке-анализе: пешком и с учётом городского трафика.
 SPEED_KMH = {"walk": 4.5, "car": 20.0}
 TRANSPORT_LABELS = {"walk": "Пешком", "car": "На машине"}
 
